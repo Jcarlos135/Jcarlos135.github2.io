@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Evaluación de Proyectos</title>
+</head>
+<body>
+  <h1>Evaluar Proyecto</h1>
+
+  <label>Nombre del proyecto:</label><br>
+  <input type="text" id="proyecto"><br><br>
+
+  <label>Nota Jurado 1:</label><br>
+  <input type="number" id="nota1"><br><br>
+
+  <label>Nota Jurado 2:</label><br>
+  <input type="number" id="nota2"><br><br>
+
+  <label>Nota Jurado 3:</label><br>
+  <input type="number" id="nota3"><br><br>
+
+  <button onclick="evaluarProyecto()">Evaluar</button>
+
+  <h2 id="resultado"></h2>
+</body>
+
+<script>
+  function evaluarProyecto() {
+    const nombre = document.getElementById("proyecto").value.trim();
+    const nota1 = parseFloat(document.getElementById("nota1").value);
+    const nota2 = parseFloat(document.getElementById("nota2").value);
+    const nota3 = parseFloat(document.getElementById("nota3").value);
+
+    if (!nombre || isNaN(nota1) || isNaN(nota2) || isNaN(nota3)) {
+      alert("Completa todos los campos correctamente.");
+      return;
+    }
+
+    const promedio = (nota1 + nota2 + nota3) / 3;
+    let puesto = "";
+
+    if (promedio >= 80) {
+      puesto = "🏆 Primer Lugar";
+    } else if (promedio >= 40) {
+      puesto = "🥈 Segundo Lugar";
+    } else if (promedio >= 10) {
+      puesto = "🥉 Tercer Lugar";
+    } else {
+      puesto = "Sin puesto";
+    }
+
+    const resultadoTexto = `
+      Proyecto: ${nombre}<br>
+      Promedio: ${promedio.toFixed(2)}<br>
+      Puesto: ${puesto}
+    `;
+    document.getElementById("resultado").innerHTML = resultadoTexto;
+
+    // Si quieres enviar a otra app vía API:
+    enviarResultado(nombre, promedio, puesto);
+  }
+
+  function enviarResultado(nombre, promedio, puesto) {
+    // Supongamos que existe una API en http://localhost:3000/resultados
+    fetch("http://localhost:3000/resultados", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        proyecto: nombre,
+        promedio: promedio,
+        puesto: puesto
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      console.log("Enviado con éxito:", data);
+    })
+    .catch(error => {
+      console.error("Error al enviar:", error);
+    });
+  }
+</script>
+</html>
